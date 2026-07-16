@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G25 DEC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .password-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .password-section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .password-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        input[type="password"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="password"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .converter-section {
+            display: none;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .mode-btn.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .result-group {
+            margin-top: 20px;
+        }
+        
+        .result-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px dashed #bdc3c7;
+            min-height: 120px;
+            word-break: break-all;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(to right, #27ae60, #219653);
+        }
+        
+        .clear-btn {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .logout-btn {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+            background-color: #ffeaea;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            margin-top: 10px;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+            background-color: #eaffea;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #f1f1f1;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .mode-selector {
+                flex-direction: column;
+            }
+            
+            .password-input {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>G25 DEC</h1>
+            <div class="subtitle">Chat with your Normal Friend Safely</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="password-section" id="passwordSection">
+                <h2>Please enter the Password.</h2>
+                <div class="password-input">
+                    <input type="password" id="passwordInput" placeholder="Password">
+                    <button id="submitPassword">OK</button>
+                </div>
+                <div class="error-message" id="passwordError">You aren't a G25 member.'</div>
+            </div>
+            
+            <div class="converter-section" id="converterSection">
+                <div class="mode-selector">
+                    <div class="mode-btn active" data-mode="text-to-g25">TEXT → G25</div>
+                    <div class="mode-btn" data-mode="g25-to-text">G25 → TEXT</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="inputText" id="inputLabel">Enter the TEXT</label>
+                    <textarea id="inputText" placeholder="TEXT..."></textarea>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="convertBtn">OK!</button>
+                    <button class="clear-btn" id="clearBtn">CLEAR</button>
+                </div>
+                
+                <div class="result-group">
+                    <label for="resultText" id="resultLabel">Result</label>
+                    <div class="result-box" id="resultText"></div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="copy-btn" id="copyBtn">Copy</button>
+                    <button class="logout-btn" id="logoutBtn">Exit</button>
+                </div>
+                
+                <div class="success-message" id="successMessage">Complete！</div>
+                <div class="error-message" id="errorMessage">ERROR</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>G25 DEC © 2025 | BY KRIS F</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 元素引用
+            const passwordSection = document.getElementById('passwordSection');
+            const converterSection = document.getElementById('converterSection');
+            const passwordInput = document.getElementById('passwordInput');
+            const submitPassword = document.getElementById('submitPassword');
+            const passwordError = document.getElementById('passwordError');
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            const inputText = document.getElementById('inputText');
+            const inputLabel = document.getElementById('inputLabel');
+            const resultText = document.getElementById('resultText');
+            const resultLabel = document.getElementById('resultLabel');
+            const convertBtn = document.getElementById('convertBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // 有效密码（不区分大小写）
+            const validPasswords = ['35912267', '2c6f2d9a88c577d'];
+            
+            // 当前模式
+            let currentMode = 'text-to-g25';
+            
+            // 密码验证
+            submitPassword.addEventListener('click', function() {
+                const enteredPassword = passwordInput.value.trim();
+                
+                // 检查密码是否有效（不区分大小写）
+                const isValid = validPasswords.some(pwd => 
+                    pwd.toLowerCase() === enteredPassword.toLowerCase()
+                );
+                
+                if (isValid) {
+                    passwordSection.style.display = 'none';
+                    converterSection.style.display = 'block';
+                    successMessage.textContent = 'Welcome！';
+                    successMessage.style.display = 'block';
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 2000);
+                } else {
+                    passwordError.style.display = 'block';
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            });
+            
+            // 允许按Enter键提交密码
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    submitPassword.click();
+                }
+            });
+            
+            // 模式切换
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    modeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.getAttribute('data-mode');
+                    
+                    // 更新界面标签
+                    if (currentMode === 'text-to-g25') {
+                        inputLabel.textContent = 'Enter the TEXT';
+                        inputText.placeholder = 'TEXT...';
+                        resultLabel.textContent = 'G25';
+                    } else {
+                        inputLabel.textContent = 'Enter the G25';
+                        inputText.placeholder = 'G25...';
+                        resultLabel.textContent = 'TEXT';
+                    }
+                    
+                    // 清空输入和结果
+                    inputText.value = '';
+                    resultText.textContent = '';
+                    hideMessages();
+                });
+            });
+            
+            // 转换功能
+            convertBtn.addEventListener('click', function() {
+                const input = inputText.value.trim();
+                
+                if (!input) {
+                    showError('? ? ?');
+                    return;
+                }
+                
+                try {
+                    let result;
+                    if (currentMode === 'text-to-g25') {
+                        result = textToG25(input);
+                    } else {
+                        result = g25ToText(input);
+                    }
+                    
+                    resultText.textContent = result;
+                    showSuccess('Complete！');
+                } catch (error) {
+                    showError('ERROR：' + error.message);
+                }
+            });
+            
+            // 清空功能
+            clearBtn.addEventListener('click', function() {
+                inputText.value = '';
+                resultText.textContent = '';
+                hideMessages();
+                inputText.focus();
+            });
+            
+            // 复制功能
+            copyBtn.addEventListener('click', function() {
+                if (!resultText.textContent) {
+                    showError('There is nothing to copy！');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(resultText.textContent)
+                    .then(() => {
+                        showSuccess('Copied.');
+                    })
+                    .catch(err => {
+                        showError('ERRER：' + err);
+                    });
+            });
+            
+            // 退出系统
+            logoutBtn.addEventListener('click', function() {
+                passwordSection.style.display = 'block';
+                converterSection.style.display = 'none';
+                passwordInput.value = '';
+                inputText.value = '';
+                resultText.textContent = '';
+                hideMessages();
+            });
+            
+            // 文本转G25编码函数
+            function textToG25(s) {
+                let output = "";
+                const alphabet = "abcdefghijklmnopqrstuvwxyz";
+                
+                for (let i = 0; i < s.length; i++) {
+                    if (alphabet.includes(s[i].toLowerCase())) {
+                        for (let j = 0; j < 26; j++) {
+                            if (alphabet[j] === s[i].toLowerCase()) {
+                                if (j < 9) {
+                                    output += `0${j+1}`;
+                                } else {
+                                    output += `${j+1}`;
+                                }
+                                break;
+                            }
+                        }
+                    } else if (s[i] === " ") {
+                        output += "_ ";
+                    } else {
+                        output += `_${s[i]}`;
+                    }
+                }
+                return output;
+            }
+            
+            // G25编码转文本函数
+            function g25ToText(s) {
+                let output = "";
+                const alphabet = "abcdefghijklmnopqrstuvwxyz";
+                
+                // 确保输入长度是偶数
+                if (s.length % 2 !== 0) {
+                    throw new Error('Length of G25 is 2k , k = 0,1,2...');
+                }
+                
+                for (let i = 0; i < s.length / 2; i++) {
+                    const char = s[i * 2] + s[i * 2 + 1];
+                    if (char[0] === "_") {
+                        output += char[1];
+                    } else {
+                        const num = parseInt(char);
+                        if (isNaN(num) || num < 1 || num > 26) {
+                            throw new Error(`???: ${char}`);
+                        }
+                        output += alphabet[num - 1];
+                    }
+                }
+                return output;
+            }
+            
+            // 显示/隐藏消息函数
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+            }
+            
+            function hideMessages() {
+                successMessage.style.display = 'none';
+                errorMessage.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
